@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - LEGEND VIP MODZ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 30px 20px;
+      background: linear-gradient(to right, #000000, #0f0f0f);
+      font-family: 'Orbitron', sans-serif;
+      color: #00ffcc;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 28px;
+      color: #00ffe7;
+      text-shadow: 0 0 10px #00ffe7;
+      margin-bottom: 30px;
+    }
+
+    .form-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    input, button {
+      padding: 10px 14px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    input {
+      background: #222;
+      color: #00ffee;
+      box-shadow: 0 0 8px #00ffee40;
+    }
+
+    button {
+      background: #00ffe7;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background: #00ccbb;
+      box-shadow: 0 0 10px #00ffee;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      box-shadow: 0 0 15px #00ffe7;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #00ffee55;
+      padding: 12px;
+      text-align: center;
+      color: #aaffee;
+    }
+
+    th {
+      background: #111;
+      color: #00ffff;
+      text-shadow: 0 0 5px #00ffe7;
+    }
+
+    td button {
+      padding: 5px 10px;
+      font-size: 12px;
+      margin: 2px;
+    }
+
+    .back-button {
+      display: block;
+      margin: 20px auto 0;
+      background: #444;
+      color: #00ffcc;
+    }
+
+    @media (max-width: 768px) {
+      .form-box {
+        flex-direction: column;
+        align-items: center;
+      }
+      table {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🛡️ Admin Panel - LEGEND VIP MODZ</h2>
+
+  <div class="form-box">
+    <input type="text" id="manualKey" placeholder="Enter or Generate Key">
+    <input type="datetime-local" id="expireTime">
+    <button onclick="addKey()">➕ Add Key</button>
+    <button onclick="generateRandomKey()">⚡ Generate Key</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Key</th>
+        <th>Status</th>
+        <th>Expire</th>
+        <th>Toggle</th>
+        <th>Copy</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody id="keyTable">
+      <!-- dynamic rows -->
+    </tbody>
+  </table>
+
+  <button class="back-button" onclick="window.location.href='index.html'">🔙 Back to Login</button>
+
+  <script>
+    function loadKeys() {
+      const table = document.getElementById("keyTable");
+      table.innerHTML = '';
+      const keys = JSON.parse(localStorage.getItem("keys") || "[]");
+
+      keys.forEach((k, i) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${k.key}</td>
+          <td>${k.active ? '✅ Active' : '❌ Inactive'}</td>
+          <td>${k.expire ? new Date(k.expire).toLocaleString() : 'No Expiry'}</td>
+          <td><button onclick="toggleStatus(${i})">${k.active ? 'Deactivate' : 'Activate'}</button></td>
+          <td><button onclick="copyKey('${k.key}')">📋</button></td>
+          <td><button onclick="deleteKey(${i})">🗑</button></td>
+        `;
+        table.appendChild(row);
+      });
+    }
+
+    function addKey() {
+      const key = document.getElementById("manualKey").value.trim();
+      const expire = document.getElementById("expireTime").value;
+      if (!key) return alert("⚠️ Enter a key first");
+
+      const keys = JSON.parse(localStorage.getItem("keys") || "[]");
+      keys.push({ key, active: true, expire: expire || null });
+      localStorage.setItem("keys", JSON.stringify(keys));
+
+      document.getElementById("manualKey").value = '';
+      document.getElementById("expireTime").value = '';
+      loadKeys();
+    }
+
+    function generateRandomKey() {
+      const key = 'LEGEND-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+      document.getElementById("manualKey").value = key;
+    }
+
+    function toggleStatus(index) {
+      const keys = JSON.parse(localStorage.getItem("keys") || "[]");
+      keys[index].active = !keys[index].active;
+      localStorage.setItem("keys", JSON.stringify(keys));
+      loadKeys();
+    }
+
+    function deleteKey(index) {
+      const keys = JSON.parse(localStorage.getItem("keys") || "[]");
+      keys.splice(index, 1);
+      localStorage.setItem("keys", JSON.stringify(keys));
+      loadKeys();
+    }
+
+    function copyKey(key) {
+      navigator.clipboard.writeText(key);
+      alert("✅ Key copied to clipboard");
+    }
+
+    loadKeys();
+  </script>
+
+</body>
+</html>
